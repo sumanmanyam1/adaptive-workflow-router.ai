@@ -1,0 +1,7 @@
+{
+  "app": ".venv/bin/python app.py",
+  "watch": {
+    "exclude": [".venv", "cdk.out", "tests", "evidence", "**/__pycache__"]
+  },
+  "context": {}
+}

@@ -1,0 +1,3 @@
+-r requirements.txt
+boto3==1.44.14
+pytest==9.2.0

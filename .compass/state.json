@@ -1,0 +1,43 @@
+{
+  "current_phase": "build",
+  "phases": {
+    "explore": {
+      "status": "skipped",
+      "reason": "Specs already decided (mini-project spec + score sheet)",
+      "sprints": []
+    },
+    "define": {
+      "status": "complete",
+      "sections": {
+        "vision": "complete",
+        "compliance": "complete",
+        "stakeholders": "complete",
+        "nfrs": "complete",
+        "risks": "complete",
+        "backlog": "complete",
+        "scoresheet_traceability": "complete"
+      },
+      "completed_at": "2026-11-30T12:01:13"
+    },
+    "decide": {
+      "status": "complete",
+      "mode": "fast",
+      "adrs": [
+        "ADR-001"
+      ]
+    },
+    "build": {
+      "status": "in_progress",
+      "scaffold_generated": true,
+      "scaffold_archetype": "serverless-agent (python cdk)",
+      "verified": {
+        "pytest": "47 passed, 5 live skipped",
+        "cdk_synth": "ok"
+      },
+      "deployed": false
+    }
+  },
+  "decisions_completed": [
+    "ADR-001"
+  ]
+}

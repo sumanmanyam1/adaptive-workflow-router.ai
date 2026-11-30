@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive Workflow Router</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  .notice { background: #fff4d6; border: 1px solid #e0b84c; padding: .6rem .8rem; border-radius: 6px; }
+  textarea { width: 100%; min-height: 110px; font: inherit; }
+  button { padding: .5rem 1.2rem; font: inherit; cursor: pointer; }
+  .row { display: flex; gap: 1rem; align-items: center; margin: .6rem 0; flex-wrap: wrap; }
+  .card { border: 1px solid #ddd; border-radius: 6px; padding: .8rem; margin-top: 1rem; }
+  .pill { display: inline-block; padding: .1rem .55rem; border-radius: 99px; background: #e8eefc; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  td, th { border: 1px solid #ddd; padding: .3rem .4rem; text-align: left; vertical-align: top; }
+  pre { white-space: pre-wrap; background: #f6f6f6; padding: .8rem; border-radius: 6px; }
+  .ok { color: #1a7f37; } .bad { color: #b42318; }
+</style>
+</head>
+<body>
+<h1>Adaptive Workflow Router</h1>
+<p class="notice"><strong>Demo only.</strong> Do not enter personal or confidential data. Requests are stored for 7 days.</p>
+
+<label for="req"><strong>Your request</strong></label>
+<textarea id="req" maxlength="2000" placeholder="e.g. Give a one-paragraph summary each of Python, Go, and Rust for backend development."></textarea>
+<div class="row">
+  <label>Demo fault switch:
+    <select id="fault">
+      <option value="">none</option>
+      <option value="collaborative">break collaborative</option>
+      <option value="hierarchical">break hierarchical</option>
+      <option value="swarm">break swarm</option>
+    </select>
+  </label>
+  <button id="go">Submit</button>
+  <span id="state"></span>
+</div>
+
+<div id="out"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+
+$("go").onclick = async () => {
+  const request = $("req").value.trim();
+  if (!request) { $("state").textContent = "Please enter a request."; return; }
+  const fault = $("fault").value;
+  $("go").disabled = true; $("out").replaceChildren(); $("state").textContent = "Submitting...";
+  try {
+    const r = await fetch("submit", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ request, force_fail: fault ? [fault] : [] }) });
+    const body = await r.json();
+    if (!r.ok) throw new Error(body.error || r.statusText);
+    await poll(body.request_id);
+  } catch (e) { $("state").textContent = "Error: " + e.message; }
+  $("go").disabled = false;
+};
+
+async function poll(id) {
+  const started = Date.now();
+  while (Date.now() - started < 15 * 60 * 1000) {
+    const r = await fetch("status/" + id);
+    const rec = await r.json();
+    $("state").textContent = "Status: " + rec.status + " (" + Math.round((Date.now() - started) / 1000) + "s)";
+    if (rec.status === "done" || rec.status === "failed") { render(rec); return; }
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+  $("state").textContent = "Gave up polling after 15 minutes.";
+}
+
+function render(rec) {
+  const out = $("out"); out.replaceChildren();
+  const c = rec.classification || {};
+  const card = el("div", undefined, "card");
+  const h = el("h2", "Routing decision ");
+  h.append(el("span", c.pattern || "n/a", "pill"));
+  card.append(h);
+  card.append(el("p", "Task shape: " + (c.task_shape || "n/a") + " | confidence: " + (c.confidence ?? "n/a") + " | source: " + (c.source || "n/a")));
+  card.append(el("p", "Rationale: " + (c.rationale || "n/a")));
+  const fb = rec.fallback_used ? "Fallback used: " + rec.chosen_pattern + " -> " + (rec.final_pattern || "none") : "No fallback needed";
+  card.append(el("p", fb, rec.fallback_used ? "bad" : "ok"));
+  if (rec.faults_injected && rec.faults_injected.length) card.append(el("p", "Faults injected: " + rec.faults_injected.join(", ")));
+
+  const t = el("table"); const hr = el("tr");
+  ["pattern", "attempt", "event", "reason", "iterations", "calls", "seconds"].forEach((k) => hr.append(el("th", k)));
+  t.append(hr);
+  (rec.pattern_path || []).forEach((s) => {
+    const tr = el("tr");
+    ["pattern", "attempt", "event", "reason", "iterations", "calls", "seconds"].forEach((k) => tr.append(el("td", s[k] ?? "")));
+    t.append(tr);
+  });
+  card.append(el("h3", "Pattern path (audit log)")); card.append(t);
+  out.append(card);
+
+  const res = el("div", undefined, "card");
+  res.append(el("h2", rec.status === "done" ? "Result" : "Failed", rec.status === "done" ? "ok" : "bad"));
+  res.append(el("pre", rec.status === "done" ? rec.result : (rec.error || "unknown error")));
+  out.append(res);
+}
+</script>
+</body>
+</html>

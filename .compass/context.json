@@ -1,0 +1,177 @@
+{
+  "project_name": "adaptive-workflow-router",
+  "project_type": [
+    "agent"
+  ],
+  "vision": {
+    "problem": "One entry point picks swarm/hierarchical/collaborative at runtime, logs rationale, falls back on weak results",
+    "spec_files": [
+      "mini-project-advanced-09-adaptive-workflow-router.md",
+      "mini-project-advanced-09-score-sheet.md"
+    ],
+    "target_users": "Anyone sending varied requests via unauthenticated web form",
+    "success_metrics": [
+      "3 request types -> 3 patterns",
+      "rationale logged",
+      "fallback demonstrated",
+      "automated routing/fallback test",
+      "cdk deploy whole stack",
+      "score >=75 with G1,G2"
+    ]
+  },
+  "deployment": {
+    "cloud_account_map": {}
+  },
+  "constraints": {
+    "timeline": "2-3 days",
+    "team_size": 1,
+    "non_negotiables": [
+      "AWS us-east-1",
+      "CDK",
+      "Bedrock claude-sonnet-4-6 via IAM, no API key",
+      "Lambda + API GW HTTP API + DynamoDB",
+      "log rationale for every pattern choice",
+      "graceful fallback"
+    ],
+    "compliance": [],
+    "compliance_controls": [
+      {
+        "id": "CR-1",
+        "title": "No-personal-data notice on page"
+      },
+      {
+        "id": "CR-2",
+        "title": "DynamoDB TTL on records"
+      }
+    ],
+    "data_sensitivity": "demo-only, low"
+  },
+  "ai_ml": {
+    "uses_llm": true,
+    "model": "us.anthropic.claude-sonnet-4-6",
+    "provider": "bedrock"
+  },
+  "nfrs": {
+    "availability": "best-effort",
+    "latency": "result <=60s, async poll",
+    "scalability": ">=5 concurrent",
+    "security": "IAM-only Bedrock, no API key, no login",
+    "cost": "<~$10",
+    "priorities": [
+      "correct routing+fallback",
+      "low cost",
+      "speed"
+    ]
+  },
+  "decisions_made": {
+    "ADR-001": "Two Lambdas + DDB poll; 1 Bedrock classify call (JSON); capped swarm/hier/collab executors; deterministic eval; retry 2 then escalate; fallback collab->hier->swarm->direct; top-level failed record; single DDB table w/ TTL; live routing test + mocked fallback test",
+    "D-10": "Python everywhere (CDK, Lambdas, pytest)",
+    "D-11": "TTL 7 days",
+    "D-12": "3 fixed demo requests + fault switch"
+  },
+  "agents": {
+    "pattern": "router + 3 dynamic patterns",
+    "tools": [
+      "classify_task",
+      "run_swarm",
+      "run_hierarchical",
+      "run_collaborative"
+    ],
+    "retry_limit": 2,
+    "fallback_chain": [
+      "collaborative",
+      "hierarchical",
+      "swarm",
+      "direct"
+    ]
+  },
+  "stack": {
+    "language": "python",
+    "lambda_runtime": "python3.13",
+    "iac": "cdk (python)",
+    "test": "pytest"
+  },
+  "adr_file_mapping": {
+    "infra/": {
+      "adrs": [
+        "001"
+      ],
+      "nfrs": [
+        "NFR-17",
+        "NFR-20"
+      ],
+      "crs": [
+        "CR-2"
+      ]
+    },
+    "src/router/": {
+      "adrs": [
+        "001"
+      ],
+      "nfrs": [
+        "NFR-7",
+        "NFR-8",
+        "NFR-9",
+        "NFR-10",
+        "NFR-11",
+        "NFR-12",
+        "NFR-13",
+        "NFR-15"
+      ],
+      "crs": []
+    },
+    "src/patterns/": {
+      "adrs": [
+        "001"
+      ],
+      "nfrs": [
+        "NFR-7"
+      ],
+      "crs": []
+    },
+    "src/worker/": {
+      "adrs": [
+        "001"
+      ],
+      "nfrs": [
+        "NFR-14"
+      ],
+      "crs": [
+        "CR-2"
+      ]
+    },
+    "src/submit/": {
+      "adrs": [
+        "001"
+      ],
+      "nfrs": [
+        "NFR-2",
+        "NFR-12"
+      ],
+      "crs": [
+        "CR-2"
+      ]
+    },
+    "src/ui/": {
+      "adrs": [
+        "001"
+      ],
+      "nfrs": [
+        "NFR-2"
+      ],
+      "crs": [
+        "CR-1"
+      ]
+    },
+    "tests/": {
+      "adrs": [
+        "001"
+      ],
+      "nfrs": [
+        "NFR-16",
+        "NFR-3"
+      ],
+      "crs": []
+    }
+  }
+}
