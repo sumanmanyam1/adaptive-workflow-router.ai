@@ -58,7 +58,7 @@ Design decisions: [`docs/decisions/adr/ADR-001-router-design.md`](docs/decisions
 +------------------------------+          +------------------------------+
 ```
 
-![Architecture diagram](docs/architecture.svg)
+![Architecture diagram](docs/architecture.png)
 
 All of it is one CDK stack (`infra/router_stack.py`) behind an API Gateway HTTP API in `us-east-1`.
 
