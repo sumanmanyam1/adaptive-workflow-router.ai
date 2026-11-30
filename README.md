@@ -6,17 +6,59 @@ Design decisions: [`docs/decisions/adr/ADR-001-router-design.md`](docs/decisions
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    U[Browser: index.html] -- GET / --> UI[UiFn]
-    U -- POST /submit --> S[SubmitFn<br/>validate input]
-    S -- pending record --> D[(DynamoDB<br/>routing log + results<br/>TTL 7 days)]
-    S -- async invoke --> W[WorkerFn]
-    U -- GET /status/id poll --> ST[StatusFn] --> D
-    W -- classify + execute --> B[Bedrock converse<br/>claude-sonnet-4-6<br/>IAM role, no API key]
-    W -- final record --> D
-    W -- audit lines --> CW[CloudWatch Logs]
+```text
++--------------+
+|   Browser    |   index.html, polls GET /status/{id} every 2 s
++------+-------+
+       | HTTPS
+       v
++--------------------------------------------------------------------+
+|           API Gateway (HTTP API, throttle 5 req/s, burst 10)       |
++-------+-------------------------+--------------------------+-------+
+        | GET /                   | POST /submit             | GET /status/{id}
+        v                         v                          v
++----------------+   +-------------------------+   +-------------------+
+|   UI Lambda    |   |      Submit Lambda      |   |   Status Lambda   |
+|   index.html   |   |  validate input, save   |   |  read the record  |
++----------------+   |  "pending" record       |   +---------+---------+
+                     +----+---------------+----+             |
+                          |               | put pending      | read
+             async invoke |               v                  v
+                          |    +---------------------------------------+
+                          |    |  Amazon DynamoDB                      |
+                          |    |  routing log + results                |
+                          |    |  PK request_id, TTL 7 days            |
+                          |    +---------------------------------------+
+                          |                        ^
+                          v                        | put final record
++--------------------------------------------------+----------------+
+|  Worker Lambda (async, 15 min timeout)                            |
+|                                                                   |
+|  1. classify_task   one capped Bedrock call                       |
+|                     -> task_shape, pattern, rationale             |
+|  2. select          parallel     -> swarm                         |
+|                     decomposable -> hierarchical                  |
+|                     high_stakes  -> collaborative                 |
+|  3. execute         swarm         <= 4 subtasks in parallel       |
+|                     hierarchical  <= 3 steps, manager -> workers  |
+|                     collaborative <= 2 rounds, peers + reviewer   |
+|  4. evaluate        empty / too short / error / cap hit           |
+|                     -> underperformed                             |
+|  5. fall back       retry x2 -> escalate -> next pattern          |
+|                     collaborative -> hierarchical -> swarm        |
+|                     -> direct   (fixed chain, no loop)            |
+|  6. final record    done / failed (no unlogged crash)             |
++---------+---------------------------------------------+-----------+
+          | converse()                                  | audit JSON lines
+          v                                             v
++------------------------------+          +------------------------------+
+|  Amazon Bedrock              |          |  CloudWatch Logs             |
+|  claude-sonnet-4-6           |          |  one line per routing step   |
+|  IAM role, no API key        |          |  retention 7 days            |
++------------------------------+          +------------------------------+
 ```
+
+![Architecture diagram](docs/architecture.svg)
 
 All of it is one CDK stack (`infra/router_stack.py`) behind an API Gateway HTTP API in `us-east-1`.
 
