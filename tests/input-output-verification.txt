@@ -1,0 +1,590 @@
+ADAPTIVE WORKFLOW ROUTER - INPUT / OUTPUT VERIFICATION
+Generated : 2026-11-30T18:48:51+00:00
+Deployed  : stack suman-adaptive-router, us-east-1 (account and live address left out on purpose; both are in the cdk deploy outputs)
+Method    : each request was sent to the deployed API (POST /submit, then polled GET /status/{id}).
+Break     : the demo fault switch makes the named pattern return an EMPTY result (simulated), so the router must fall back.
+Outputs are real model answers; wording differs between runs. The routing path is what should be compared.
+====================================================================================================
+
+1. NORMAL - swarm request (no break)
+----------------------------------------------------------------------------------------------------
+INPUT (request)  : Give a one-paragraph summary each of Python, Go, and Rust for backend development.
+BREAK SWITCH     : none
+REQUEST ID       : ba5b35ac-164b-409c-9733-0739246baac4
+CLASSIFIED AS    : task_shape=parallel  pattern=swarm  confidence=0.97  source=llm
+RATIONALE        : Three independent language summaries with no dependency between them; each can be written simultaneously without reference to the others.
+PATTERN PATH     :
+   - swarm         attempt 1: success        usable result  [7.28 s, calls=5, capped=False]
+CHOSEN -> FINAL  : swarm -> swarm   fallback_used=False   status=done
+OUTPUT:
+## Python for Backend Development
+Python is one of the most popular languages for backend development, prized for its clean, readable syntax and rapid development capabilities. Its rich ecosystem of frameworks — including Django (a full-featured, "batteries-included" framework) and FastAPI/Flask (lightweight and flexible alternatives) — makes it straightforward to build everything from simple REST APIs to complex web applications. Python's vast standard library and third-party package ecosystem (via PyPI) provide ready-made solutions for database integration, authentication, data processing, and more. It is particularly dominant in data-intensive backends, machine learning pipelines, and scripting-heavy services. The main trade-off is performance: Python's Global Interpreter Lock (GIL) and interpreted nature make it slower than compiled languages, though this is often mitigated with async frameworks, caching, or offloading heavy tasks to worker queues. Overall, Python excels in developer productivity and versatility, making it an excellent choice for startups, data-driven applications, and teams that prioritize speed of development over raw execution performance.
+
+## Go for Backend Development
+Go (Golang), developed by Google and released in 2009, is a statically typed, compiled language designed with simplicity and performance in mind, making it an excellent choice for backend development. Its standout feature is built-in concurrency support through goroutines and channels, which allow developers to handle thousands of simultaneous connections with minimal overhead — a major advantage for building high-throughput APIs, microservices, and networked systems. Go compiles to a single, self-contained binary, which simplifies deployment and makes it a natural fit for containerized environments and cloud-native architectures. The standard library is robust, offering strong HTTP, JSON, and networking support out of the box, often reducing the need for third-party dependencies. Go's syntax is intentionally minimal and opinionated, which enforces consistency across codebases and shortens onboarding time for new developers. While it lacks some of the expressiveness of Python or the memory-safety guarantees of Rust, Go strikes a compelling balance between developer productivity and runtime performance, which is why companies like Google, Uber, Dropbox, and Cloudflare rely on it heavily for backend infrastructure.
+
+## Rust for Backend Development
+Rust is a systems programming language that has gained significant traction in backend development thanks to its unique combination of memory safety and bare-metal performance. Its ownership and borrowing model eliminates entire classes of bugs — such as null pointer dereferences, data races, and memory leaks — at compile time, without relying on a garbage collector, making it exceptionally well-suited for high-performance, latency-sensitive backend services where predictable execution is critical. Frameworks like Actix-web and Axum enable building fast, reliable web APIs, and Rust consistently ranks among the fastest languages in benchmarks. The trade-off is a notoriously steep learning curve — the borrow checker can be challenging for newcomers — and longer compile times compared to other languages. However, for teams building infrastructure-level services, game servers, real-time systems, or any backend where performance and reliability are paramount, Rust offers a compelling and increasingly mature ecosystem.
+
+====================================================================================================
+
+2. NORMAL - hierarchical request (no break)
+----------------------------------------------------------------------------------------------------
+INPUT (request)  : Plan a 3-day beginner workshop on AWS Lambda: agenda, exercises, and a final project.
+BREAK SWITCH     : none
+REQUEST ID       : ae7ace31-42cd-4cc2-af4e-74a9fc65f0a7
+CLASSIFIED AS    : task_shape=decomposable  pattern=hierarchical  confidence=0.92  source=llm
+RATIONALE        : This is a single multi-part deliverable where components must be built in order: the agenda must be designed first, then exercises scaffolded to match each session, and finally a capstone project that builds on all prior learning.
+PATTERN PATH     :
+   - hierarchical  attempt 1: success        usable result  [28.85 s, calls=5, capped=False]
+CHOSEN -> FINAL  : hierarchical -> hierarchical   fallback_used=False   status=done
+OUTPUT:
+# 3-Day AWS Lambda Beginner Workshop: Complete Plan
+
+---
+
+## Overview
+
+This workshop takes complete beginners from zero to a deployed serverless application over three days. Each day builds on the last, combining conceptual instruction with hands-on labs, culminating in a final project that ties everything together.
+
+**Prerequisites:** Basic programming knowledge (Python or JavaScript), an AWS account, AWS CLI installed, VS Code with AWS Toolkit extension.
+
+---
+
+# DAY 1: Lambda Foundations
+**Theme: "Understanding Serverless & Getting Your First Function Running"**
+
+## Agenda
+
+| Time | Session | Description |
+|------|---------|-------------|
+| 9:00–9:30 | Welcome & Setup | AWS account setup, IAM roles, AWS CLI, VS Code + AWS Toolkit |
+| 9:30–10:30 | Serverless Concepts | What is serverless? FaaS vs. traditional servers, Lambda pricing model, cold starts |
+| 10:30–10:45 | ☕ Break | |
+| 10:45–12:00 | Lambda Architecture | Execution environment, handler function, context object, event object, runtime options (Node.js, Python) |
+| 12:00–13:00 | 🍽️ Lunch | |
+| 13:00–14:30 | **Hands-On Lab 1** | Write & deploy a "Hello World" Lambda via Console, then via CLI |
+| 14:30–15:30 | Environment Variables & Permissions | IAM execution roles, resource-based policies, env vars for config |
+| 15:30–15:45 | ☕ Break | |
+| 15:45–17:00 | **Hands-On Lab 2** | Deploy a function that reads env vars and returns structured JSON |
+| 17:00–17:30 | Day 1 Recap & Q&A | Review key concepts, preview Day 2 |
+
+**Key Concepts:** Handler syntax, deployment packages, execution roles, invocation types (sync vs. async)
+
+---
+
+## Lab 1: Your First Lambda Function (90 min)
+
+**Goal:** Deploy and invoke a Lambda function two different ways.
+
+### Part A — Console Deployment (20 min)
+
+1. Log into AWS Console → navigate to Lambda → click **Create function**
+2. Choose **Author from scratch**, runtime: **Python 3.12** (or Node.js 20.x)
+3. Paste the starter handler:
+
+```python
+import json
+
+def lambda_handler(event, context):
+    name = event.get("name", "World")
+    return {
+        "statusCode": 200,
+        "body": json.dumps({"message": f"Hello, {name}!"})
+    }
+```
+
+4. Click **Test** → create a test event `{"name": "Lambda Learner"}` → run it
+5. Inspect the **Execution result**: response, duration, billed duration, memory used
+
+### Part B — CLI Deployment (40 min)
+
+1. Write the same function locally in `hello_lambda/handler.py`
+2. Zip it:
+```bash
+zip function.zip handler.py
+```
+3. Create an execution role via CLI:
+```bash
+aws iam create-role \
+  --role-name lambda-basic-role \
+  --assume-role-policy-document file://trust-policy.json
+
+aws iam attach-role-policy \
+  --role-name lambda-basic-role \
+  --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+```
+4. Deploy:
+```bash
+aws lambda create-function \
+  --function-name HelloLambda \
+  --runtime python3.12 \
+  --role arn:aws:iam::ACCOUNT_ID:role/lambda-basic-role \
+  --handler handler.lambda_handler \
+  --zip-file fileb://function.zip
+```
+5. Invoke and inspect the response:
+```bash
+aws lambda invoke \
+  --function-name HelloLambda \
+  --payload '{"name":"CLI User"}' \
+  --cli-binary-format raw-in-base64-out \
+  output.json && cat output.json
+```
+
+**✅ Success Criteria:** Function returns correct greeting via both Console and CLI.
+
+**💡 Stretch Goal:** Update the function code using `aws lambda update-function-code` without recreating the function.
+
+---
+
+## Lab 2: Environment Variables & Structured Responses (75 min)
+
+**Goal:** Use environment variables for configuration and return well-structured JSON.
+
+**Scenario:** Build a "service info" function that reports its own environment without hardcoding values.
+
+### Steps
+
+1. Create a new Lambda function called `ServiceInfo`
+2. Add these environment variables in the Console (Configuration → Environment variables):
+   - `APP_NAME` = `TaskManager`
+   - `APP_VERSION` = `1.0.0`
+   - `STAGE` = `dev`
+
+3. Write the handler:
+```python
+import json
+import os
+
+def lambda_handler(event, context):
+    return {
+        "statusCode": 200,
+        "headers": {"Content-Type": "application/json"},
+        "body": json.dumps({
+            "app": os.environ.get("APP_NAME", "unknown"),
+            "version": os.environ.get("APP_VERSION", "unknown"),
+            "stage": os.environ.get("STAGE", "unknown"),
+            "requestId": context.aws_request_id,
+            "remainingTimeMs": context.get_remaining_time_in_millis()
+        })
+    }
+```
+
+4. Test it, then change `STAGE` to `prod` and re-test — observe the response changes without touching code
+5. Add basic error handling:
+```python
+import json
+import os
+import logging
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+def lambda_handler(event, context):
+    try:
+        logger.info(f"Received event: {json.dumps(event)}")
+        stage = os.environ.get("STAGE")
+        if not stage:
+            raise ValueError("STAGE environment variable is not set")
+        return {
+            "statusCode": 200,
+            "headers": {"Content-Type": "application/json
+
+====================================================================================================
+
+3. NORMAL - collaborative request (no break)
+----------------------------------------------------------------------------------------------------
+INPUT (request)  : Should a small startup store customer payment data itself or use Stripe? Weigh security, cost, and compliance.
+BREAK SWITCH     : none
+REQUEST ID       : 9b0844d0-cec3-48cc-ada8-61acdb176b02
+CLASSIFIED AS    : task_shape=high_stakes  pattern=collaborative  confidence=0.95  source=llm
+RATIONALE        : This is a security, financial, and legal compliance decision (PCI-DSS, data breach liability, cost trade-offs) where a wrong choice could expose the startup to regulatory penalties, fraud liability, or reputational damage. It requires debate and peer review across security, legal, and financial perspectives.
+PATTERN PATH     :
+   - collaborative attempt 1: success        usable result  [33.18 s, calls=6, capped=False]
+CHOSEN -> FINAL  : collaborative -> collaborative   fallback_used=False   status=done
+OUTPUT:
+# Should a Small Startup Store Payment Data Itself or Use Stripe?
+
+## Bottom Line Up Front
+
+**Use Stripe. For virtually every small startup, self-storing payment data is the wrong choice.** Here is the detailed reasoning.
+
+---
+
+## The Three Dimensions
+
+### 1. Security
+
+| Factor | Self-Storage | Stripe |
+|---|---|---|
+| Encryption at rest | You must implement it | Built-in, battle-tested |
+| Breach liability | Entirely yours | Stripe absorbs card data risk |
+| Tokenization | You must build it | Automatic |
+| Security team | You must hire/train | Stripe employs hundreds of specialists |
+| Incident response | You must plan and execute | Stripe handles it |
+
+**Self-storage security reality:** Storing raw card data makes you a high-value target with low-value defenses. A single breach can be company-ending — the average cost of a data breach is **$4.45M** (IBM 2023), through lawsuits, fines, and reputational damage. Small teams almost never have the expertise to manage this safely.
+
+---
+
+### 2. Compliance
+
+**Self-storage requires full PCI DSS compliance**, which is contractually required by card networks — not optional.
+
+**PCI DSS for a self-storing merchant means:**
+- Annual on-site audits by a Qualified Security Assessor (QSA)
+- Quarterly vulnerability scans
+- Annual penetration testing
+- Network segmentation and detailed logging
+- Written security policies
+- Estimated cost: **$15,000–$500,000+ per year** for a small company
+- Non-compliance fines: **$5,000–$100,000/month**
+- Card networks can **permanently ban you** from processing payments
+
+**Using Stripe dramatically reduces your PCI scope.** You complete a simple SAQ A self-assessment questionnaire — hours rather than months. Stripe is a certified **PCI Level 1 Service Provider**, the highest possible certification, and you inherit their compliance posture for card data handling.
+
+---
+
+### 3. Cost
+
+| Cost Category | Self-Storage | Stripe |
+|---|---|---|
+| PCI audit/compliance | $15K–$500K/year | Near zero (SAQ A only) |
+| Security engineering | $150K–$300K/year (salary) | Included |
+| Infrastructure hardening | $10K–$50K setup | Included |
+| Breach insurance | $5K–$20K/year | Reduced need |
+| Stripe transaction fees | None | ~2.9% + $0.30 per transaction |
+
+**The math is clear:** Stripe's transaction fees only become more expensive than self-storage compliance costs at very high transaction volumes — typically well beyond the startup stage.
+
+---
+
+## Legitimate Counterarguments (Steelmanning Self-Storage)
+
+- **Transaction fees compound at scale** — 2.9% hurts high-volume, low-margin businesses
+- **Vendor lock-in is real** — migrating away from Stripe is painful
+- **Some enterprise clients** may demand you control your own data stack
+- **Niche industries** (crypto, adult content) may be restricted or banned by Stripe
+
+---
+
+## When Might Self-Storage Ever Make Sense?
+
+Only consider it when **all** of the following are true:
+
+1. You process **>$10M–$100M/year** and transaction fees are materially impacting margins
+2. You have a **dedicated, experienced security and compliance team**
+3. You have **legal counsel** specializing in payment regulations
+4. You have a **specific business reason** Stripe cannot accommodate
+
+Even then, most companies use a hybrid approach — outsourcing card data storage via tokenization while managing the broader payment relationship.
+
+---
+
+## The Verdict
+
+For a small startup, self-storing payment data is not a bold technical choice — **it is an unpriced existential liability.** Use Stripe until you are large enough, well-staffed enough, and legally advised enough to justify the alternative.
+
+====================================================================================================
+
+4. BREAK collaborative - collaborative request
+----------------------------------------------------------------------------------------------------
+INPUT (request)  : Should a small startup store customer payment data itself or use Stripe? Weigh security, cost, and compliance.
+BREAK SWITCH     : collaborative
+REQUEST ID       : 4a3475d6-4341-4541-b267-440265aa9ec1
+CLASSIFIED AS    : task_shape=high_stakes  pattern=collaborative  confidence=0.95  source=llm
+RATIONALE        : This is a security, financial, and legal compliance decision (PCI-DSS, data breach liability, cost trade-offs) where a wrong choice could expose the startup to regulatory penalties, fraud liability, or reputational damage. It requires debate and peer review across security, legal, and financial perspectives.
+PATTERN PATH     :
+   - collaborative attempt 1: underperformed empty result  [0 s, calls=0, capped=-]
+   - collaborative attempt 2: underperformed empty result  [0 s, calls=0, capped=-]
+   - collaborative attempt -: escalated      2 failed attempts; router falls back to the next pattern
+   - hierarchical  attempt 1: success        usable result  [40.75 s, calls=5, capped=False]
+CHOSEN -> FINAL  : collaborative -> hierarchical   fallback_used=True   status=done
+OUTPUT:
+# Stripe vs. Self-Hosting Payment Data: A Complete Analysis for Small Startups
+
+## The Bottom Line Up Front
+
+**Use Stripe.** For virtually every small startup, self-hosting customer payment data is not a viable option — it is a cost multiplier, a compliance burden, and an existential security risk, with no meaningful upside to offset any of it. Here is the full reasoning.
+
+---
+
+## 1. Compliance: The PCI DSS Reality
+
+Payment card data is governed by the **Payment Card Industry Data Security Standard (PCI DSS)**. The moment a startup stores raw card data — card numbers (PANs), expiration dates, or anything adjacent — it inherits the full weight of that standard.
+
+**Self-hosting triggers SAQ D**, the most demanding self-assessment questionnaire, with **329 individual requirements** covering encryption, access controls, network segmentation, audit logging, key management, incident response, and more. Depending on transaction volume, it may also require an annual on-site audit by a Qualified Security Assessor (QSA). Note that storing CVV/CVC codes is **prohibited outright** under PCI DSS — there is no compliant way to do it.
+
+**Stripe reduces this to SAQ A**, a ~22-question checklist. When implemented correctly using Stripe Elements, Stripe Checkout, or Stripe.js, card data flows directly from the customer's browser to Stripe's servers and **never touches the startup's infrastructure**. Stripe is a PCI DSS Level 1 Service Provider — the highest certification available — audited annually by a third-party QSA. The startup inherits that certification by association, with almost no compliance work of its own.
+
+The one critical caveat: if a startup uses Stripe but accidentally logs raw card data anywhere — server logs, error trackers, databases — PCI scope expands immediately. Correct integration is non-negotiable, but it is also straightforward.
+
+---
+
+## 2. Security: Capability Gap and Breach Risk
+
+Self-hosting card data requires a level of security sophistication that is genuinely difficult for a small startup to achieve:
+
+- **Encryption at rest** (AES-256 minimum) with proper key management — which in practice means Hardware Security Modules (HSMs) costing $20,000–$40,000, or a cloud KMS with careful configuration
+- **Network segmentation**, firewalls, intrusion detection/prevention systems (IDS/IPS)
+- **Role-based access controls**, audit logs, and separation of duties
+- **Regular penetration testing** and quarterly vulnerability scans by an Approved Scanning Vendor (ASV)
+- **An incident response plan** — and the team to execute it
+
+The risk of getting any of this wrong is severe. Misconfigured S3 buckets, weak encryption implementations, and inadequate access controls are among the leading causes of payment data breaches. **43% of cyberattacks target small businesses** (Verizon DBIR), and a card data breach at a startup is frequently company-ending: the average breach costs **$4.45 million** (IBM 2023), and card brand fines alone run **$5,000–$100,000 per month** during the investigation period.
+
+Stripe, by contrast, provides:
+
+| Security Capability | What Stripe Delivers |
+|---|---|
+| Encryption at rest | AES-256, fully managed |
+| Encryption in transit | TLS 1.2+ enforced |
+| Tokenization | Raw PANs never exposed to the merchant |
+| Key management | Stripe manages HSMs and key rotation internally |
+| Fraud detection | Stripe Radar — ML trained on billions of transactions across millions of merchants |
+| DDoS / WAF protection | Stripe's infrastructure team |
+| Breach liability | Shifts substantially to Stripe for card data compromise |
+
+The fraud detection point deserves emphasis. Stripe Radar benefits from **network effects** across its entire merchant base. A small startup self-hosting gets none of that signal and would need to build fraud detection from scratch — a significant engineering investment with far less data to work with.
+
+---
+
+## 3. Cost: The Numbers Don't Work for Self-Hosting
+
+This is where the case against self-hosting becomes definitive.
+
+### Self-Hosting Costs
+
+| Category | Estimate |
+|---|---|
+| **One-time setup** | |
+| QSA audit / SAQ D consultant | $15,000–$50,000 |
+| Penetration testing (initial) | $10,000–$30,000 |
+| HSM or cloud KMS setup | $5,000–$20,000 |
+| Security architecture design | $20,000–$50,000 |
+| **Setup subtotal** | **$50,000–$150,000** |
+| **Ongoing annual costs** | |
+| Quarterly ASV vulnerability scans | $1,200–$5,000 |
+| Annual penetration test | $10,000–$30,000 |
+| Compliance monitoring (SIEM, IDS) | $12,000–$60,000 |
+| Security engineering (partial FTE) | $40,000–$80,000 |
+| **Annual ongoing subtotal** | **$63,000–$175,000** |
+
+These are conservative estimates. They do not include the opportunity cost of engineering time diverted from product development.
+
+### Stripe's Cost Structure
+
+| Product | Fee |
+|---|---|
+| Standard card payments | 2.9% + $0.30 per transaction |
+| International cards | +1.5% surcharge |
+| ACH Direct Debit | 0.8%, capped at $5.00 |
+| Subscriptions (Stripe Billing) | +0.5–0.8% on top of payments |
+| Setup / compliance / security | $0 |
+
+At **$1 million per year in revenue** processed through Stripe (assuming an average ~$50 transaction), fees run approximately **$29,300/year**. Self-hosting's ongoing compliance costs *alone* start at $63,000/year — more than double — before a single line of payment infrastructure code is written.
+
+### The Crossover Point
+
+Self-hosting *might* pencil out financially somewhere above **$10–20 million per year in processing volume**, and only if the startup already has a mature, in-house security team. Crucially, most companies that reach that scale don't self-host raw card data anyway — they negotiate **custom interchange-plus pricing with Stripe** (available around $80,
+
+====================================================================================================
+
+5. BREAK hierarchical - hierarchical request
+----------------------------------------------------------------------------------------------------
+INPUT (request)  : Plan a 3-day beginner workshop on AWS Lambda: agenda, exercises, and a final project.
+BREAK SWITCH     : hierarchical
+REQUEST ID       : 50b40c8e-9a85-46e2-b8b2-d70582781568
+CLASSIFIED AS    : task_shape=decomposable  pattern=hierarchical  confidence=0.92  source=llm
+RATIONALE        : This is a single multi-part deliverable where components must be built in order: the agenda must be designed first, then exercises scaffolded to match each session, and finally a capstone project that builds on all prior learning.
+PATTERN PATH     :
+   - hierarchical  attempt 1: underperformed empty result  [0 s, calls=0, capped=-]
+   - hierarchical  attempt 2: underperformed empty result  [0 s, calls=0, capped=-]
+   - hierarchical  attempt -: escalated      2 failed attempts; router falls back to the next pattern
+   - swarm         attempt 1: success        usable result  [20.69 s, calls=6, capped=False]
+CHOSEN -> FINAL  : hierarchical -> swarm   fallback_used=True   status=done
+OUTPUT:
+# 3-Day Beginner AWS Lambda Workshop: Complete Plan
+
+---
+
+## Overview
+
+This workshop takes complete beginners from zero AWS experience to building a fully functional serverless application. Each day builds on the last, combining conceptual instruction with hands-on labs and culminating in a real-world final project.
+
+**Format:** In-person or virtual | **Group Size:** 8–20 participants | **Total Duration:** 3 days (~7 hours/day)
+
+---
+
+## Prerequisites & Setup
+
+### Knowledge Requirements
+
+| Category | Required Level | Details |
+|----------|---------------|---------|
+| Programming | Basic | Comfort with Python or Node.js recommended |
+| Command Line | Basic | Navigate directories, run commands |
+| Web Concepts | Awareness | HTTP requests/responses, APIs |
+| Cloud Concepts | None required | Covered on Day 1 |
+
+### Pre-Workshop Setup (Complete Before Day 1)
+
+**Step 1: Create an AWS Account**
+```
+1. Visit https://aws.amazon.com/free
+2. Click "Create a Free Account"
+3. Provide email, password, and account name
+4. Enter payment info (required, but free tier covers all workshop exercises)
+5. Complete phone verification and select "Basic Support" (free)
+✅ Confirm you can log into console.aws.amazon.com
+```
+> ⚠️ Use a personal email, not a work email that may have SSO restrictions.
+
+**Step 2: Configure IAM User (Do NOT use root account)**
+```
+In AWS Console → IAM → Users → Create User
+Username: lambda-workshop-user
+Attach policies:
+  - AWSLambda_FullAccess
+  - AmazonAPIGatewayAdministrator
+  - AmazonDynamoDBFullAccess
+  - AmazonS3FullAccess
+  - CloudWatchFullAccess
+  - IAMFullAccess (needed for creating Lambda execution roles)
+Save the console login URL, username, and password.
+```
+
+**Step 3: Install AWS CLI**
+```bash
+# macOS
+brew install awscli
+
+# Windows (PowerShell as Administrator)
+winget install Amazon.AWSCLI
+
+# Linux
+sudo apt-get update && sudo apt-get install awscli -y
+
+# Verify
+aws --version
+
+# Configure
+aws configure
+# Enter: Access Key ID, Secret Access Key, region (us-east-1), output format (json)
+
+# Test
+aws sts get-caller-identity
+```
+
+**Step 4: Install Runtimes**
+```bash
+# Verify versions
+node --version    # Need v18+
+python3 --version # Need 3.11+
+
+# Install Node.js via nvm (recommended)
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
+nvm install 18
+
+# Install Python via pyenv or python.org installer
+```
+
+**Step 5: Install VS Code + Extensions**
+- VS Code: https://code.visualstudio.com
+- Extensions: AWS Toolkit, Python, ESLint, REST Client
+
+**Step 6: Install SAM CLI (used Day 3)**
+```bash
+# macOS
+brew install aws-sam-cli
+
+# Windows
+winget install Amazon.SAM-CLI
+
+# Verify
+sam --version
+```
+
+**Step 7: Pre-Workshop Verification Checklist**
+```
+☐ AWS Console login works
+☐ IAM user created with correct policies
+☐ AWS CLI configured (aws sts get-caller-identity returns your account)
+☐ Python 3.11+ installed
+☐ Node.js 18+ installed
+☐ VS Code + AWS Toolkit installed
+☐ SAM CLI installed
+☐ Docker installed (for local SAM testing)
+```
+
+---
+
+## Day 1: Foundations & First Functions
+
+**Theme:** *Understanding Serverless & Getting Hands-On*
+
+### Agenda
+
+| Time | Duration | Topic |
+|------|----------|-------|
+| 9:00 – 9:30 AM | 30 min | Welcome, introductions & workshop overview |
+| 9:30 – 10:15 AM | 45 min | What is Serverless? — concepts, benefits, use cases, AWS ecosystem |
+| 10:15 – 10:30 AM | 15 min | ☕ Break |
+| 10:30 – 11:15 AM | 45 min | AWS Lambda Core Concepts — functions, runtimes, handlers, execution model, cold starts |
+| 11:15 AM – 12:00 PM | 45 min | AWS Console & IAM Basics — accounts, roles, permissions for Lambda |
+| 12:00 – 1:00 PM | 60 min | 🍽️ Lunch |
+| 1:00 – 1:45 PM | 45 min | Writing Your First Lambda Function — handler anatomy, event & context objects |
+| 1:45 – 2:30 PM | 45 min | Deploying & Testing in the Console — inline editor, test events, CloudWatch logs |
+| 2:30 – 2:45 PM | 15 min | ☕ Break |
+| 2:45 – 3:30 PM | 45 min | Environment Variables & Basic Configuration — memory, timeout, concurrency basics |
+| 3:30 – 4:15 PM | 45 min | **Guided Lab 1** — Deploy Hello World + data-transformation function |
+| 4:15 – 4:45 PM | 30 min | Q&A, recap & Day 1 reflection |
+
+---
+
+### Day 1 Exercises
+
+#### Exercise 1.1 — "Hello, Lambda" (30 min)
+**Concept:** Function creation, runtime, handler anatomy
+
+**Steps:**
+1. AWS Console → Lambda → Create Function → Author from scratch
+2. Configure: Runtime: Python 3.12 | Architecture: x86_64 | Create new basic execution role
+3. Replace default code:
+
+```python
+import json
+
+def lambda_handler(event, context):
+    name = event.get("name", "World")
+    return {
+        "statusCode": 200,
+        "body": json.dumps(f"Hello, {name}! From Lambda.")
+
+====================================================================================================
+
+6. BREAK swarm - swarm request
+----------------------------------------------------------------------------------------------------
+INPUT (request)  : Give a one-paragraph summary each of Python, Go, and Rust for backend development.
+BREAK SWITCH     : swarm
+REQUEST ID       : 6426791b-5cec-422e-a82b-37c04733be10
+CLASSIFIED AS    : task_shape=parallel  pattern=swarm  confidence=0.97  source=llm
+RATIONALE        : Three independent language summaries with no dependency between them — each can be written simultaneously without reference to the others.
+PATTERN PATH     :
+   - swarm         attempt 1: underperformed empty result  [0 s, calls=0, capped=-]
+   - swarm         attempt 2: underperformed empty result  [0 s, calls=0, capped=-]
+   - swarm         attempt -: escalated      2 failed attempts; router falls back to the next pattern
+   - direct        attempt 1: success        usable result  [4.83 s, calls=1, capped=False]
+CHOSEN -> FINAL  : swarm -> direct   fallback_used=True   status=done
+OUTPUT:
+**Python**
+Python is a popular choice for backend development due to its simplicity, readability, and vast ecosystem of libraries and frameworks like Django and FastAPI. It excels in rapid prototyping, data-heavy applications, and AI/ML-integrated backends, making it a go-to for startups and data-driven companies. However, Python's interpreted nature and the Global Interpreter Lock (GIL) can limit raw performance and concurrency, making it less ideal for highly concurrent or CPU-intensive workloads without additional tooling or infrastructure.
+
+**Go**
+Go (Golang) was designed by Google specifically with backend and systems development in mind, offering a strong balance of performance, simplicity, and built-in concurrency through goroutines and channels. It compiles to a single native binary, making deployment straightforward, and its standard library is robust enough to build production-ready HTTP servers with minimal dependencies. Go is a strong fit for microservices, APIs, and high-throughput networked applications, though its lack of generics (until recently) and verbose error handling have historically been points of criticism.
+
+**Rust**
+Rust is a systems-level language that delivers C/C++-level performance with memory safety guaranteed at compile time through its ownership model, eliminating entire classes of bugs like null pointer dereferences and data races. For backend development, frameworks like Actix-Web and Axum make it possible to build extremely fast and reliable web services, and it shines in performance-critical or resource-constrained environments. The tradeoff is a steep learning curve and slower development velocity compared to Python or Go, making it best suited for teams that need maximum performance and reliability and are willing to invest in the complexity.
+
+====================================================================================================

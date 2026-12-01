@@ -8,19 +8,25 @@ Design decisions: [`docs/decisions/adr/ADR-001-router-design.md`](docs/decisions
 
 ```text
 +--------------+
-|   Browser    |   index.html, polls GET /status/{id} every 2 s
+|   Browser    |   loads the page, then polls GET /status/{id} every 2 s
 +------+-------+
        | HTTPS
        v
 +--------------------------------------------------------------------+
+|  CloudFront   /                  -> private S3 bucket (index.html) |
+|               /submit, /status/* -> API Gateway                    |
++--------------------------------------------------------------------+
+       | /submit, /status/*
+       v
++--------------------------------------------------------------------+
 |           API Gateway (HTTP API, throttle 5 req/s, burst 10)       |
-+-------+-------------------------+--------------------------+-------+
-        | GET /                   | POST /submit             | GET /status/{id}
-        v                         v                          v
-+----------------+   +-------------------------+   +-------------------+
-|   UI Lambda    |   |      Submit Lambda      |   |   Status Lambda   |
-|   index.html   |   |  validate input, save   |   |  read the record  |
-+----------------+   |  "pending" record       |   +---------+---------+
++---------------------------------+--------------------------+-------+
+                                  | POST /submit             | GET /status/{id}
+                                  v                          v
+                     +-------------------------+   +-------------------+
+                     |      Submit Lambda      |   |   Status Lambda   |
+                     |  validate input, save   |   |  read the record  |
+                     |  "pending" record       |   +---------+---------+
                      +----+---------------+----+             |
                           |               | put pending      | read
              async invoke |               v                  v
@@ -42,7 +48,7 @@ Design decisions: [`docs/decisions/adr/ADR-001-router-design.md`](docs/decisions
 |  3. execute         swarm         <= 4 subtasks in parallel       |
 |                     hierarchical  <= 3 steps, manager -> workers  |
 |                     collaborative <= 2 rounds, peers + reviewer   |
-|  4. evaluate        empty / too short / error / cap hit           |
+|  4. evaluate        empty / too short / error / collab cap hit    |
 |                     -> underperformed                             |
 |  5. fall back       retry x2 -> escalate -> next pattern          |
 |                     collaborative -> hierarchical -> swarm        |
@@ -60,7 +66,7 @@ Design decisions: [`docs/decisions/adr/ADR-001-router-design.md`](docs/decisions
 
 ![Architecture diagram](docs/architecture.png)
 
-All of it is one CDK stack (`infra/router_stack.py`) behind an API Gateway HTTP API in `us-east-1`.
+All of it is one CDK stack (`infra/router_stack.py`) in `us-east-1`. The page is served from a private S3 bucket through CloudFront, which also forwards `/submit` and `/status/*` to the API Gateway HTTP API, so the page and the API share one address. All resources are named with the prefix `suman-adaptive-router`.
 
 ## Routing logic
 
@@ -70,7 +76,7 @@ All of it is one CDK stack (`infra/router_stack.py`) behind an API Gateway HTTP 
 2. **Classify** (`router/classify.py`): one Bedrock call with at most 300 output tokens returns `{task_shape, pattern, rationale, confidence}`. If the reply is invalid, has no rationale, or the call fails, a keyword rule picks the pattern and writes its own rationale (`source: "rule"`). Every choice has a rationale.
 3. **Select**: `parallel -> swarm`, `decomposable -> hierarchical`, `high_stakes -> collaborative`.
 4. **Execute** the chosen pattern within its cap.
-5. **Evaluate** (`router/evaluate.py`): an empty result, a result under 20 characters, an error, or a cap hit counts as underperforming.
+5. **Evaluate** (`router/evaluate.py`): an empty result, a result under 20 characters, or an error counts as underperforming. Collaborative also counts as underperforming when the reviewer has not approved within its 2 rounds. Swarm and hierarchical do not fail on their cap: they cut the work to 4 subtasks or 3 steps and still return the result (`capped: true`).
 6. **Retry, escalate, fall back** (`router/fallback.py`): each pattern gets 2 attempts. After that it escalates to the router, which moves down a fixed chain: `collaborative -> hierarchical -> swarm -> direct`. The chain can't loop. If every step fails, the record ends as `failed` with a reason. The worker's top-level handler turns any crash into a logged `failed` record.
 
 ## Pattern catalog
@@ -108,7 +114,7 @@ Prerequisites: AWS credentials for the target account, access to `us.anthropic.c
 ```bash
 .venv/bin/pip install -r requirements.txt
 cdk bootstrap aws://<ACCOUNT_ID>/us-east-1     # once per account/region
-cdk deploy                                      # prints ApiUrl
+cdk deploy                                      # prints SiteUrl (the page) and ApiUrl
 ```
 
 Chaos option, which forces patterns to underperform for every request: `cdk deploy -c fault_patterns=collaborative,hierarchical`.
@@ -117,10 +123,10 @@ If `cdk synth` fails with *"Cannot use the jsii package cache"*, either `chmod g
 
 ## Demo
 
-1. Open the `ApiUrl` in a browser.
+1. Open the `SiteUrl` in a browser.
 2. Paste each request from `tests/demo_requests.py`. Each one should show a different pattern, with its rationale and pattern path.
 3. Fallback: choose **break collaborative** in the fault switch and send the collaborative request. The page shows `collaborative` underperforming twice, then escalation, then success on `hierarchical`.
-4. Evidence: `python scripts/run_demo.py --api <ApiUrl>` writes `evidence/routing-log.json` and `evidence/routing-log.md`.
+4. Evidence: `python scripts/run_demo.py --api <ApiUrl>` writes `evidence/routing-log.json` and `evidence/routing-log.md`. `tests/input-output-verification.txt` holds the input and full output of three normal runs and a run with each pattern broken.
 5. Load (stretch): `API_URL=<ApiUrl> .venv/bin/python -m pytest -m live tests/test_concurrency.py -s` (6 concurrent requests).
 
 ## Q&A (oral check)

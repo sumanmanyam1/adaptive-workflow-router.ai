@@ -1,0 +1,171 @@
+[
+  {
+    "case": "type:swarm",
+    "updated_at": "2026-11-30T18:41:53+00:00",
+    "created_at": "2026-11-30T18:41:41+00:00",
+    "force_fail": [],
+    "request_id": "ba5b35ac-164b-409c-9733-0739246baac4",
+    "status": "done",
+    "ttl": 1796668904,
+    "request": "Give a one-paragraph summary each of Python, Go, and Rust for backend development.",
+    "classification": {
+      "confidence": 0.97,
+      "pattern": "swarm",
+      "rationale": "Three independent language summaries with no dependency between them; each can be written simultaneously without reference to the others.",
+      "source": "llm",
+      "task_shape": "parallel"
+    },
+    "chosen_pattern": "swarm",
+    "final_pattern": "swarm",
+    "result": "## Python for Backend Development\nPython is one of the most popular languages for backend development, prized for its clean, readable syntax and rapid development capabilities. Its rich ecosystem of frameworks \u2014 including Django (a full-featured, \"batteries-included\" framework) and FastAPI/Flask (lightweight and flexible alternatives) \u2014 makes it straightforward to build everything from simple REST APIs to complex web applications. Python's vast standard library and third-party package ecosystem (via PyPI) provide ready-made solutions for database integration, authentication, data processing, and more. It is particularly dominant in data-intensive backends, machine learning pipelines, and scripting-heavy services. The main trade-off is performance: Python's Global Interpreter Lock (GIL) and interpreted nature make it slower than compiled languages, though this is often mitigated with async frameworks, caching, or offloading heavy tasks to worker queues. Overall, Python excels in developer productivity and versatility, making it an excellent choice for startups, data-driven applications, and teams that prioritize speed of development over raw execution performance.\n\n## Go for Backend Development\nGo (Golang), developed by Google and released in 2009, is a statically typed, compiled language designed with simplicity and performance in mind, making it an excellent choice for backend development. Its standout feature is built-in concurrency support through goroutines and channels, which allow developers to handle thousands of simultaneous connections with minimal overhead \u2014 a major advantage for building high-throughput APIs, microservices, and networked systems. Go compiles to a single, self-contained binary, which simplifies deployment and makes it a natural fit for containerized environments and cloud-native architectures. The standard library is robust, offering strong HTTP, JSON, and networking support out of the box, often reducing the need for third-party dependencies. Go's syntax is intentionally minimal and opinionated, which enforces consistency across codebases and shortens onboarding time for new developers. While it lacks some of the expressiveness of Python or the memory-safety guarantees of Rust, Go strikes a compelling balance between developer productivity and runtime performance, which is why companies like Google, Uber, Dropbox, and Cloudflare rely on it heavily for backend infrastructure.\n\n## Rust for Backend Development\nRust is a systems programming language that has gained significant traction in backend development thanks to its unique combination of memory safety and bare-metal performance. Its ownership and borrowing model eliminates entire classes of bugs \u2014 such as null pointer dereferences, data races, and memory leaks \u2014 at compile time, without relying on a garbage collector, making it exceptionally well-suited for high-performance, latency-sensitive backend services where predictable execution is critical. Frameworks like Actix-web and Axum enable building fast, reliable web APIs, and Rust consistently ranks among the fastest languages in benchmarks. The trade-off is a notoriously steep learning curve \u2014 the borrow checker can be challenging for newcomers \u2014 and longer compile times compared to other languages. However, for teams building infrastructure-level services, game servers, real-time systems, or any backend where performance and reliability are paramount, Rust offers a compelling and increasingly mature ecosystem.",
+    "fallback_used": false,
+    "pattern_path": [
+      {
+        "attempt": 1,
+        "calls": 5,
+        "capped": false,
+        "event": "success",
+        "iterations": 3,
+        "pattern": "swarm",
+        "reason": "usable result",
+        "seconds": 7.28
+      }
+    ],
+    "faults_injected": [],
+    "error": null
+  },
+  {
+    "case": "type:hierarchical",
+    "updated_at": "2026-11-30T18:42:27+00:00",
+    "created_at": "2026-11-30T18:41:57+00:00",
+    "force_fail": [],
+    "request_id": "ae7ace31-42cd-4cc2-af4e-74a9fc65f0a7",
+    "status": "done",
+    "ttl": 1796668917,
+    "request": "Plan a 3-day beginner workshop on AWS Lambda: agenda, exercises, and a final project.",
+    "classification": {
+      "confidence": 0.92,
+      "pattern": "hierarchical",
+      "rationale": "This is a single multi-part deliverable where components must be built in order: the agenda must be designed first, then exercises scaffolded to match each session, and finally a capstone project that builds on all prior learning.",
+      "source": "llm",
+      "task_shape": "decomposable"
+    },
+    "chosen_pattern": "hierarchical",
+    "final_pattern": "hierarchical",
+    "result": "# 3-Day AWS Lambda Beginner Workshop: Complete Plan\n\n---\n\n## Overview\n\nThis workshop takes complete beginners from zero to a deployed serverless application over three days. Each day builds on the last, combining conceptual instruction with hands-on labs, culminating in a final project that ties everything together.\n\n**Prerequisites:** Basic programming knowledge (Python or JavaScript), an AWS account, AWS CLI installed, VS Code with AWS Toolkit extension.\n\n---\n\n# DAY 1: Lambda Foundations\n**Theme: \"Understanding Serverless & Getting Your First Function Running\"**\n\n## Agenda\n\n| Time | Session | Description |\n|------|---------|-------------|\n| 9:00\u20139:30 | Welcome & Setup | AWS account setup, IAM roles, AWS CLI, VS Code + AWS Toolkit |\n| 9:30\u201310:30 | Serverless Concepts | What is serverless? FaaS vs. traditional servers, Lambda pricing model, cold starts |\n| 10:30\u201310:45 | \u2615 Break | |\n| 10:45\u201312:00 | Lambda Architecture | Execution environment, handler function, context object, event object, runtime options (Node.js, Python) |\n| 12:00\u201313:00 | \ud83c\udf7d\ufe0f Lunch | |\n| 13:00\u201314:30 | **Hands-On Lab 1** | Write & deploy a \"Hello World\" Lambda via Console, then via CLI |\n| 14:30\u201315:30 | Environment Variables & Permissions | IAM execution roles, resource-based policies, env vars for config |\n| 15:30\u201315:45 | \u2615 Break | |\n| 15:45\u201317:00 | **Hands-On Lab 2** | Deploy a function that reads env vars and returns structured JSON |\n| 17:00\u201317:30 | Day 1 Recap & Q&A | Review key concepts, preview Day 2 |\n\n**Key Concepts:** Handler syntax, deployment packages, execution roles, invocation types (sync vs. async)\n\n---\n\n## Lab 1: Your First Lambda Function (90 min)\n\n**Goal:** Deploy and invoke a Lambda function two different ways.\n\n### Part A \u2014 Console Deployment (20 min)\n\n1. Log into AWS Console \u2192 navigate to Lambda \u2192 click **Create function**\n2. Choose **Author from scratch**, runtime: **Python 3.12** (or Node.js 20.x)\n3. Paste the starter handler:\n\n```python\nimport json\n\ndef lambda_handler(event, context):\n    name = event.get(\"name\", \"World\")\n    return {\n        \"statusCode\": 200,\n        \"body\": json.dumps({\"message\": f\"Hello, {name}!\"})\n    }\n```\n\n4. Click **Test** \u2192 create a test event `{\"name\": \"Lambda Learner\"}` \u2192 run it\n5. Inspect the **Execution result**: response, duration, billed duration, memory used\n\n### Part B \u2014 CLI Deployment (40 min)\n\n1. Write the same function locally in `hello_lambda/handler.py`\n2. Zip it:\n```bash\nzip function.zip handler.py\n```\n3. Create an execution role via CLI:\n```bash\naws iam create-role \\\n  --role-name lambda-basic-role \\\n  --assume-role-policy-document file://trust-policy.json\n\naws iam attach-role-policy \\\n  --role-name lambda-basic-role \\\n  --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole\n```\n4. Deploy:\n```bash\naws lambda create-function \\\n  --function-name HelloLambda \\\n  --runtime python3.12 \\\n  --role arn:aws:iam::ACCOUNT_ID:role/lambda-basic-role \\\n  --handler handler.lambda_handler \\\n  --zip-file fileb://function.zip\n```\n5. Invoke and inspect the response:\n```bash\naws lambda invoke \\\n  --function-name HelloLambda \\\n  --payload '{\"name\":\"CLI User\"}' \\\n  --cli-binary-format raw-in-base64-out \\\n  output.json && cat output.json\n```\n\n**\u2705 Success Criteria:** Function returns correct greeting via both Console and CLI.\n\n**\ud83d\udca1 Stretch Goal:** Update the function code using `aws lambda update-function-code` without recreating the function.\n\n---\n\n## Lab 2: Environment Variables & Structured Responses (75 min)\n\n**Goal:** Use environment variables for configuration and return well-structured JSON.\n\n**Scenario:** Build a \"service info\" function that reports its own environment without hardcoding values.\n\n### Steps\n\n1. Create a new Lambda function called `ServiceInfo`\n2. Add these environment variables in the Console (Configuration \u2192 Environment variables):\n   - `APP_NAME` = `TaskManager`\n   - `APP_VERSION` = `1.0.0`\n   - `STAGE` = `dev`\n\n3. Write the handler:\n```python\nimport json\nimport os\n\ndef lambda_handler(event, context):\n    return {\n        \"statusCode\": 200,\n        \"headers\": {\"Content-Type\": \"application/json\"},\n        \"body\": json.dumps({\n            \"app\": os.environ.get(\"APP_NAME\", \"unknown\"),\n            \"version\": os.environ.get(\"APP_VERSION\", \"unknown\"),\n            \"stage\": os.environ.get(\"STAGE\", \"unknown\"),\n            \"requestId\": context.aws_request_id,\n            \"remainingTimeMs\": context.get_remaining_time_in_millis()\n        })\n    }\n```\n\n4. Test it, then change `STAGE` to `prod` and re-test \u2014 observe the response changes without touching code\n5. Add basic error handling:\n```python\nimport json\nimport os\nimport logging\n\nlogger = logging.getLogger()\nlogger.setLevel(logging.INFO)\n\ndef lambda_handler(event, context):\n    try:\n        logger.info(f\"Received event: {json.dumps(event)}\")\n        stage = os.environ.get(\"STAGE\")\n        if not stage:\n            raise ValueError(\"STAGE environment variable is not set\")\n        return {\n            \"statusCode\": 200,\n            \"headers\": {\"Content-Type\": \"application/json",
+    "fallback_used": false,
+    "pattern_path": [
+      {
+        "attempt": 1,
+        "calls": 5,
+        "capped": false,
+        "event": "success",
+        "iterations": 3,
+        "pattern": "hierarchical",
+        "reason": "usable result",
+        "seconds": 28.85
+      }
+    ],
+    "faults_injected": [],
+    "error": null
+  },
+  {
+    "case": "type:collaborative",
+    "updated_at": "2026-11-30T18:43:06+00:00",
+    "created_at": "2026-11-30T18:42:31+00:00",
+    "force_fail": [],
+    "request_id": "9b0844d0-cec3-48cc-ada8-61acdb176b02",
+    "status": "done",
+    "ttl": 1796668951,
+    "request": "Should a small startup store customer payment data itself or use Stripe? Weigh security, cost, and compliance.",
+    "classification": {
+      "confidence": 0.95,
+      "pattern": "collaborative",
+      "rationale": "This is a security, financial, and legal compliance decision (PCI-DSS, data breach liability, cost trade-offs) where a wrong choice could expose the startup to regulatory penalties, fraud liability, or reputational damage. It requires debate and peer review across security, legal, and financial perspectives.",
+      "source": "llm",
+      "task_shape": "high_stakes"
+    },
+    "chosen_pattern": "collaborative",
+    "final_pattern": "collaborative",
+    "result": "# Should a Small Startup Store Payment Data Itself or Use Stripe?\n\n## Bottom Line Up Front\n\n**Use Stripe. For virtually every small startup, self-storing payment data is the wrong choice.** Here is the detailed reasoning.\n\n---\n\n## The Three Dimensions\n\n### 1. Security\n\n| Factor | Self-Storage | Stripe |\n|---|---|---|\n| Encryption at rest | You must implement it | Built-in, battle-tested |\n| Breach liability | Entirely yours | Stripe absorbs card data risk |\n| Tokenization | You must build it | Automatic |\n| Security team | You must hire/train | Stripe employs hundreds of specialists |\n| Incident response | You must plan and execute | Stripe handles it |\n\n**Self-storage security reality:** Storing raw card data makes you a high-value target with low-value defenses. A single breach can be company-ending \u2014 the average cost of a data breach is **$4.45M** (IBM 2023), through lawsuits, fines, and reputational damage. Small teams almost never have the expertise to manage this safely.\n\n---\n\n### 2. Compliance\n\n**Self-storage requires full PCI DSS compliance**, which is contractually required by card networks \u2014 not optional.\n\n**PCI DSS for a self-storing merchant means:**\n- Annual on-site audits by a Qualified Security Assessor (QSA)\n- Quarterly vulnerability scans\n- Annual penetration testing\n- Network segmentation and detailed logging\n- Written security policies\n- Estimated cost: **$15,000\u2013$500,000+ per year** for a small company\n- Non-compliance fines: **$5,000\u2013$100,000/month**\n- Card networks can **permanently ban you** from processing payments\n\n**Using Stripe dramatically reduces your PCI scope.** You complete a simple SAQ A self-assessment questionnaire \u2014 hours rather than months. Stripe is a certified **PCI Level 1 Service Provider**, the highest possible certification, and you inherit their compliance posture for card data handling.\n\n---\n\n### 3. Cost\n\n| Cost Category | Self-Storage | Stripe |\n|---|---|---|\n| PCI audit/compliance | $15K\u2013$500K/year | Near zero (SAQ A only) |\n| Security engineering | $150K\u2013$300K/year (salary) | Included |\n| Infrastructure hardening | $10K\u2013$50K setup | Included |\n| Breach insurance | $5K\u2013$20K/year | Reduced need |\n| Stripe transaction fees | None | ~2.9% + $0.30 per transaction |\n\n**The math is clear:** Stripe's transaction fees only become more expensive than self-storage compliance costs at very high transaction volumes \u2014 typically well beyond the startup stage.\n\n---\n\n## Legitimate Counterarguments (Steelmanning Self-Storage)\n\n- **Transaction fees compound at scale** \u2014 2.9% hurts high-volume, low-margin businesses\n- **Vendor lock-in is real** \u2014 migrating away from Stripe is painful\n- **Some enterprise clients** may demand you control your own data stack\n- **Niche industries** (crypto, adult content) may be restricted or banned by Stripe\n\n---\n\n## When Might Self-Storage Ever Make Sense?\n\nOnly consider it when **all** of the following are true:\n\n1. You process **>$10M\u2013$100M/year** and transaction fees are materially impacting margins\n2. You have a **dedicated, experienced security and compliance team**\n3. You have **legal counsel** specializing in payment regulations\n4. You have a **specific business reason** Stripe cannot accommodate\n\nEven then, most companies use a hybrid approach \u2014 outsourcing card data storage via tokenization while managing the broader payment relationship.\n\n---\n\n## The Verdict\n\nFor a small startup, self-storing payment data is not a bold technical choice \u2014 **it is an unpriced existential liability.** Use Stripe until you are large enough, well-staffed enough, and legally advised enough to justify the alternative.",
+    "fallback_used": false,
+    "pattern_path": [
+      {
+        "attempt": 1,
+        "calls": 6,
+        "capped": false,
+        "event": "success",
+        "iterations": 2,
+        "pattern": "collaborative",
+        "reason": "usable result",
+        "seconds": 33.18
+      }
+    ],
+    "faults_injected": [],
+    "error": null
+  },
+  {
+    "case": "fallback",
+    "updated_at": "2026-11-30T18:43:52+00:00",
+    "created_at": "2026-11-30T18:43:09+00:00",
+    "force_fail": [
+      "collaborative"
+    ],
+    "request_id": "4a3475d6-4341-4541-b267-440265aa9ec1",
+    "status": "done",
+    "ttl": 1796668989,
+    "request": "Should a small startup store customer payment data itself or use Stripe? Weigh security, cost, and compliance.",
+    "classification": {
+      "confidence": 0.95,
+      "pattern": "collaborative",
+      "rationale": "This is a security, financial, and legal compliance decision (PCI-DSS, data breach liability, cost trade-offs) where a wrong choice could expose the startup to regulatory penalties, fraud liability, or reputational damage. It requires debate and peer review across security, legal, and financial perspectives.",
+      "source": "llm",
+      "task_shape": "high_stakes"
+    },
+    "chosen_pattern": "collaborative",
+    "final_pattern": "hierarchical",
+    "result": "# Stripe vs. Self-Hosting Payment Data: A Complete Analysis for Small Startups\n\n## The Bottom Line Up Front\n\n**Use Stripe.** For virtually every small startup, self-hosting customer payment data is not a viable option \u2014 it is a cost multiplier, a compliance burden, and an existential security risk, with no meaningful upside to offset any of it. Here is the full reasoning.\n\n---\n\n## 1. Compliance: The PCI DSS Reality\n\nPayment card data is governed by the **Payment Card Industry Data Security Standard (PCI DSS)**. The moment a startup stores raw card data \u2014 card numbers (PANs), expiration dates, or anything adjacent \u2014 it inherits the full weight of that standard.\n\n**Self-hosting triggers SAQ D**, the most demanding self-assessment questionnaire, with **329 individual requirements** covering encryption, access controls, network segmentation, audit logging, key management, incident response, and more. Depending on transaction volume, it may also require an annual on-site audit by a Qualified Security Assessor (QSA). Note that storing CVV/CVC codes is **prohibited outright** under PCI DSS \u2014 there is no compliant way to do it.\n\n**Stripe reduces this to SAQ A**, a ~22-question checklist. When implemented correctly using Stripe Elements, Stripe Checkout, or Stripe.js, card data flows directly from the customer's browser to Stripe's servers and **never touches the startup's infrastructure**. Stripe is a PCI DSS Level 1 Service Provider \u2014 the highest certification available \u2014 audited annually by a third-party QSA. The startup inherits that certification by association, with almost no compliance work of its own.\n\nThe one critical caveat: if a startup uses Stripe but accidentally logs raw card data anywhere \u2014 server logs, error trackers, databases \u2014 PCI scope expands immediately. Correct integration is non-negotiable, but it is also straightforward.\n\n---\n\n## 2. Security: Capability Gap and Breach Risk\n\nSelf-hosting card data requires a level of security sophistication that is genuinely difficult for a small startup to achieve:\n\n- **Encryption at rest** (AES-256 minimum) with proper key management \u2014 which in practice means Hardware Security Modules (HSMs) costing $20,000\u2013$40,000, or a cloud KMS with careful configuration\n- **Network segmentation**, firewalls, intrusion detection/prevention systems (IDS/IPS)\n- **Role-based access controls**, audit logs, and separation of duties\n- **Regular penetration testing** and quarterly vulnerability scans by an Approved Scanning Vendor (ASV)\n- **An incident response plan** \u2014 and the team to execute it\n\nThe risk of getting any of this wrong is severe. Misconfigured S3 buckets, weak encryption implementations, and inadequate access controls are among the leading causes of payment data breaches. **43% of cyberattacks target small businesses** (Verizon DBIR), and a card data breach at a startup is frequently company-ending: the average breach costs **$4.45 million** (IBM 2023), and card brand fines alone run **$5,000\u2013$100,000 per month** during the investigation period.\n\nStripe, by contrast, provides:\n\n| Security Capability | What Stripe Delivers |\n|---|---|\n| Encryption at rest | AES-256, fully managed |\n| Encryption in transit | TLS 1.2+ enforced |\n| Tokenization | Raw PANs never exposed to the merchant |\n| Key management | Stripe manages HSMs and key rotation internally |\n| Fraud detection | Stripe Radar \u2014 ML trained on billions of transactions across millions of merchants |\n| DDoS / WAF protection | Stripe's infrastructure team |\n| Breach liability | Shifts substantially to Stripe for card data compromise |\n\nThe fraud detection point deserves emphasis. Stripe Radar benefits from **network effects** across its entire merchant base. A small startup self-hosting gets none of that signal and would need to build fraud detection from scratch \u2014 a significant engineering investment with far less data to work with.\n\n---\n\n## 3. Cost: The Numbers Don't Work for Self-Hosting\n\nThis is where the case against self-hosting becomes definitive.\n\n### Self-Hosting Costs\n\n| Category | Estimate |\n|---|---|\n| **One-time setup** | |\n| QSA audit / SAQ D consultant | $15,000\u2013$50,000 |\n| Penetration testing (initial) | $10,000\u2013$30,000 |\n| HSM or cloud KMS setup | $5,000\u2013$20,000 |\n| Security architecture design | $20,000\u2013$50,000 |\n| **Setup subtotal** | **$50,000\u2013$150,000** |\n| **Ongoing annual costs** | |\n| Quarterly ASV vulnerability scans | $1,200\u2013$5,000 |\n| Annual penetration test | $10,000\u2013$30,000 |\n| Compliance monitoring (SIEM, IDS) | $12,000\u2013$60,000 |\n| Security engineering (partial FTE) | $40,000\u2013$80,000 |\n| **Annual ongoing subtotal** | **$63,000\u2013$175,000** |\n\nThese are conservative estimates. They do not include the opportunity cost of engineering time diverted from product development.\n\n### Stripe's Cost Structure\n\n| Product | Fee |\n|---|---|\n| Standard card payments | 2.9% + $0.30 per transaction |\n| International cards | +1.5% surcharge |\n| ACH Direct Debit | 0.8%, capped at $5.00 |\n| Subscriptions (Stripe Billing) | +0.5\u20130.8% on top of payments |\n| Setup / compliance / security | $0 |\n\nAt **$1 million per year in revenue** processed through Stripe (assuming an average ~$50 transaction), fees run approximately **$29,300/year**. Self-hosting's ongoing compliance costs *alone* start at $63,000/year \u2014 more than double \u2014 before a single line of payment infrastructure code is written.\n\n### The Crossover Point\n\nSelf-hosting *might* pencil out financially somewhere above **$10\u201320 million per year in processing volume**, and only if the startup already has a mature, in-house security team. Crucially, most companies that reach that scale don't self-host raw card data anyway \u2014 they negotiate **custom interchange-plus pricing with Stripe** (available around $80,",
+    "fallback_used": true,
+    "pattern_path": [
+      {
+        "attempt": 1,
+        "calls": 0,
+        "event": "underperformed",
+        "fault_injected": true,
+        "iterations": 0,
+        "pattern": "collaborative",
+        "reason": "empty result",
+        "seconds": 0
+      },
+      {
+        "attempt": 2,
+        "calls": 0,
+        "event": "underperformed",
+        "fault_injected": true,
+        "iterations": 0,
+        "pattern": "collaborative",
+        "reason": "empty result",
+        "seconds": 0
+      },
+      {
+        "event": "escalated",
+        "pattern": "collaborative",
+        "reason": "2 failed attempts; router falls back to the next pattern"
+      },
+      {
+        "attempt": 1,
+        "calls": 5,
+        "capped": false,
+        "event": "success",
+        "iterations": 3,
+        "pattern": "hierarchical",
+        "reason": "usable result",
+        "seconds": 40.75
+      }
+    ],
+    "faults_injected": [
+      "collaborative"
+    ],
+    "error": null
+  }
+]

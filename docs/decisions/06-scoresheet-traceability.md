@@ -36,8 +36,8 @@ Every score sheet line maps to a design element (ADR-001) and the evidence that 
 
 | Stretch | Plan | Points |
 |---------|------|--------|
-| Load depth, N>=5 concurrent | Include: concurrent test script | 2 |
-| Chaos depth, faults at every pattern | Include if time: per-pattern fault-injection switch | 3 |
+| Load depth, N>=5 concurrent | `tests/test_concurrency.py` written (6 concurrent requests); not run yet | 2 (pending) |
+| Chaos depth, faults at every pattern | Built: fault switch per pattern; offline test plus a deployed run breaking each of the 3 patterns (`tests/input-output-verification.txt`) | 3 |
 | Step Functions (`Retry`/`Catch`) | Skipped (time) | 0 |
 | CloudWatch dashboards/alarms | Skipped (time) | 0 |
 
@@ -52,5 +52,15 @@ Every score sheet line maps to a design element (ADR-001) and the evidence that 
 
 ## Demo Header
 
-- [ ] Fresh `cdk deploy`
+- [x] Fresh `cdk deploy` (2026-11-30, stack `suman-adaptive-router`, us-east-1; page via CloudFront + S3, API via API Gateway)
 - [ ] Live demo or recording
+
+## Evidence collected
+
+| Evidence | Where |
+|----------|-------|
+| 3 request types -> 3 patterns + fallback, on the deployed API | `evidence/routing-log.md`, `evidence/routing-log.json` |
+| Input and full output for 3 normal runs and each break (collaborative, hierarchical, swarm) | `tests/input-output-verification.txt` |
+| Offline tests | `pytest -q`: 50 passed, 5 live skipped |
+| Real classifier, 3 types -> 3 patterns | `RUN_LIVE=1 pytest -m live tests/test_routing_live.py`: 4 passed |
+| Audit lines per routing step | CloudWatch group `/aws/lambda/suman-adaptive-router-worker` (`classified`, `pattern_step`, `request_finished`) |
