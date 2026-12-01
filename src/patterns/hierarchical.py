@@ -38,4 +38,4 @@ def run_hierarchical(task):
     joined = "\n\n".join(f"Step {j}: {s}\nResult: {r}" for j, (s, r) in enumerate(results, 1))
     final = bedrock.converse(MERGE_SYSTEM, f"Original request:\n{task}\n\nStep results:\n{joined}", max_tokens=FINAL_MAX_TOKENS)
     calls += 1
-    return {"output": final, "iterations": len(steps), "calls": calls, "capped": capped, "detail": {"steps": steps}}
+    return {"output": final, "iterations": len(steps), "calls": calls, "capped": capped}

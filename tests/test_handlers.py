@@ -1,11 +1,11 @@
 """Submit / status / UI handlers (front door + poll path)."""
 import json
+from pathlib import Path
 
 from conftest import FakeStore
 
 from status import handler as status_handler
 from submit import handler as submit_handler
-from ui import handler as ui_handler
 
 
 class FakeLambda:
@@ -54,7 +54,25 @@ def test_status_returns_record_or_404(monkeypatch):
     assert status_handler.handler({"pathParameters": {"id": "../etc"}}, None)["statusCode"] == 400
 
 
-def test_ui_serves_page_with_data_notice():
-    resp = ui_handler.handler({}, None)
-    assert resp["statusCode"] == 200
-    assert "Do not enter personal" in resp["body"]
+def test_page_has_data_notice_and_relative_api_paths():
+    """The page is served from S3 + CloudFront (no Lambda), so check the file itself (control CR-1)."""
+    html = (Path(__file__).resolve().parent.parent / "src" / "ui" / "index.html").read_text(encoding="utf-8")
+    assert "Do not enter personal" in html
+    # relative URLs keep working because CloudFront forwards /submit and /status/* to the API
+    assert 'fetch("submit"' in html and 'fetch("status/"' in html
+
+
+def test_submit_returns_503_and_marks_failed_when_worker_cannot_start(monkeypatch):
+    store, _ = _setup_submit(monkeypatch)
+
+    class BrokenLambda:
+        def invoke(self, **kw):
+            raise RuntimeError("TooManyRequestsException")
+
+    monkeypatch.setattr(submit_handler, "_lambda", lambda: BrokenLambda())
+    resp = submit_handler.handler({"body": json.dumps({"request": "hello"})}, None)
+    assert resp["statusCode"] == 503
+    rid = json.loads(resp["body"])["request_id"]
+    assert store.items[rid]["status"] == "failed"
+    assert "could not start the worker" in store.items[rid]["error"]
+    assert [i["status"] for i in store.history] == ["pending", "failed"]

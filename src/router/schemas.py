@@ -20,7 +20,6 @@ PATTERN_RESULT = {
         "iterations": {"type": "integer", "description": "subtasks / steps / rounds actually run"},
         "calls": {"type": "integer", "description": "model calls made"},
         "capped": {"type": "boolean", "description": "true if the pattern's cap truncated work"},
-        "detail": {"type": "object", "description": "pattern-specific trace"},
     },
 }
 

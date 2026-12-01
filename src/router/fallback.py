@@ -25,15 +25,18 @@ def _executor(pattern):
     }[pattern]
 
 
-def run_with_fallback(task, start, faults=(), request_id=None, clock=time.monotonic):
+def run_with_fallback(task, start, faults=(), request_id=None, clock=time.monotonic, budget=None):
+    budget = WORKER_BUDGET_SECONDS if budget is None else budget
     path = []
     t0 = clock()
     for pattern in fallback_chain(start):
-        if pattern != "direct" and clock() - t0 > WORKER_BUDGET_SECONDS:
-            _record(path, request_id, {"pattern": pattern, "event": "skipped", "reason": "time budget exceeded"})
-            continue
-
+        skipped = False
         for attempt in range(1, RETRY_LIMIT + 1):
+            # Checked before every attempt, so a slow first attempt cannot start a second one past the budget.
+            if pattern != "direct" and clock() - t0 > budget:
+                _record(path, request_id, {"pattern": pattern, "event": "skipped", "reason": "time budget exceeded"})
+                skipped = True
+                break
             a0 = clock()
             result = None
             try:
@@ -63,6 +66,8 @@ def run_with_fallback(task, start, faults=(), request_id=None, clock=time.monoto
             if ok:
                 return {"ok": True, "final_pattern": pattern, "output": result["output"], "path": path}
 
+        if skipped:
+            continue
         _record(path, request_id, {
             "pattern": pattern,
             "event": "escalated",

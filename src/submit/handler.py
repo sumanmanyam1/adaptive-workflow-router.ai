@@ -37,7 +37,7 @@ def handler(event, context):
 
     request_id = str(uuid.uuid4())
     created = now_iso()
-    get_store().put({
+    record = {
         "request_id": request_id,
         "status": "pending",
         "request": text,
@@ -45,13 +45,20 @@ def handler(event, context):
         "created_at": created,
         "updated_at": created,
         "ttl": ttl_epoch(),
-    })
-    _lambda().invoke(
-        FunctionName=os.environ["WORKER_FUNCTION_NAME"],
-        InvocationType="Event",
-        Payload=json.dumps({
-            "request_id": request_id, "request": text, "force_fail": force_fail, "created_at": created,
-        }).encode("utf-8"),
-    )
+    }
+    get_store().put(record)
+    try:
+        _lambda().invoke(
+            FunctionName=os.environ["WORKER_FUNCTION_NAME"],
+            InvocationType="Event",
+            Payload=json.dumps({
+                "request_id": request_id, "request": text, "force_fail": force_fail, "created_at": created,
+            }).encode("utf-8"),
+        )
+    except Exception as e:  # worker could not be started: do not leave the record pending forever
+        error = f"could not start the worker: {type(e).__name__}"
+        audit("worker_start_failed", request_id=request_id, error=f"{type(e).__name__}: {e}")
+        get_store().put({**record, "status": "failed", "error": error, "updated_at": now_iso()})
+        return response(503, {"error": "Service is busy or unavailable. Please try again.", "request_id": request_id})
     audit("request_accepted", request_id=request_id, force_fail=force_fail, chars=len(text))
     return response(202, {"request_id": request_id, "status": "pending"})

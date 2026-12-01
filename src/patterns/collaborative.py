@@ -23,7 +23,6 @@ REVIEWER_SYSTEM = (
 def run_collaborative(task):
     calls = 0
     feedback = ""
-    verdicts = []
     for rnd in range(1, COLLAB_MAX_ROUNDS + 1):
         prompt = f"Request:\n{task}"
         if feedback:
@@ -49,11 +48,9 @@ def run_collaborative(task):
             review = {"verdict": "revise", "feedback": "Reviewer reply was not valid JSON; answer more clearly."}
 
         verdict = review.get("verdict")
-        verdicts.append(verdict)
         final = review.get("final_answer") or ""
         if verdict == "approve" and isinstance(final, str) and final.strip():
-            return {"output": final, "iterations": rnd, "calls": calls, "capped": False,
-                    "detail": {"verdicts": verdicts}}
+            return {"output": final, "iterations": rnd, "calls": calls, "capped": False}
         feedback = review.get("feedback") or "Improve accuracy and completeness."
 
     raise CapExceeded(f"collaborative: no approved answer within {COLLAB_MAX_ROUNDS} rounds")

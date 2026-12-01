@@ -34,6 +34,8 @@ MIN_OUTPUT_CHARS = 20
 
 # Wall-clock budget for the whole fallback chain; after it, jump to "direct"
 WORKER_BUDGET_SECONDS = int(os.environ.get("WORKER_BUDGET_SECONDS", "600"))
+# Keep this many seconds of the Lambda timeout free to write the final record
+WORKER_SAFETY_MARGIN_SECONDS = 120
 
 # Record expiry (CR-2, D-11)
 TTL_DAYS = 7

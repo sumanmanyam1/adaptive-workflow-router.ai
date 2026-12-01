@@ -5,7 +5,7 @@ from router.fallback import run_with_fallback
 from router.log import audit
 
 
-def route(task, force_fail=(), request_id=None):
+def route(task, force_fail=(), request_id=None, budget_seconds=None):
     faults = set(force_fail) | env_fault_patterns()
 
     classification = classify_task(task)
@@ -14,7 +14,7 @@ def route(task, force_fail=(), request_id=None):
     chosen = classification["pattern"]
     audit("classified", request_id=request_id, **classification)
 
-    run = run_with_fallback(task, chosen, faults, request_id=request_id)
+    run = run_with_fallback(task, chosen, faults, request_id=request_id, budget=budget_seconds)
     return {
         "status": "done" if run["ok"] else "failed",
         "classification": classification,

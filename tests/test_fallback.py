@@ -109,3 +109,32 @@ def test_worker_writes_full_routing_record(fake_llm, monkeypatch):
                   "pattern_path", "result", "created_at", "updated_at", "ttl"):
         assert field in rec
     assert rec["status"] == "done" and rec["chosen_pattern"] == "swarm"
+
+
+def test_budget_is_checked_before_each_attempt(fake_llm):
+    """A slow first attempt must not start a second attempt past the budget, and a skip is not an escalation."""
+    def clock_values():
+        yield from (0, 1, 2, 3)   # start, attempt-1 check, attempt start, attempt end
+        while True:
+            yield 100             # everything after is past the 10 s budget
+    ticks = clock_values()
+    out = run_with_fallback("task", "collaborative", faults={"collaborative"},
+                            clock=lambda: next(ticks), budget=10)
+    collab = [s["event"] for s in out["path"] if s["pattern"] == "collaborative"]
+    assert collab == ["underperformed", "skipped"]
+    assert out["final_pattern"] == "direct"
+
+
+class _Ctx:
+    def __init__(self, ms):
+        self.ms = ms
+
+    def get_remaining_time_in_millis(self):
+        return self.ms
+
+
+def test_worker_time_budget_leaves_a_safety_margin():
+    assert worker_handler.time_budget(None) == 600              # no Lambda context: configured budget
+    assert worker_handler.time_budget(_Ctx(900_000)) == 600     # plenty of time: configured budget
+    assert worker_handler.time_budget(_Ctx(200_000)) == 80      # 200 s left minus 120 s margin
+    assert worker_handler.time_budget(_Ctx(60_000)) == 0        # almost out of time: never negative

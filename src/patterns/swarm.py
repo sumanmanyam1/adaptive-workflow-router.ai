@@ -45,5 +45,4 @@ def run_swarm(task, subtasks=None):
         "iterations": len(subtasks),
         "calls": calls,
         "capped": capped,
-        "detail": {"subtasks": subtasks, "failed_workers": len(subtasks) - len(done)},
     }

@@ -7,7 +7,7 @@ from infra.router_stack import RouterStack
 
 app = cdk.App()
 RouterStack(
-    app, "AdaptiveWorkflowRouter",
+    app, "suman-adaptive-router",
     env=cdk.Environment(account=os.getenv("CDK_DEFAULT_ACCOUNT"), region="us-east-1"),
 )
 app.synth()
