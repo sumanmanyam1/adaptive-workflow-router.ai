@@ -119,6 +119,19 @@ cdk deploy                                      # prints SiteUrl (the page) and 
 
 Chaos option, which forces patterns to underperform for every request: `cdk deploy -c fault_patterns=collaborative,hierarchical`.
 
+**Scripts with safety checks** (they use an AWS profile you name; they never guess one):
+
+```bash
+.venv/bin/python scripts/deploy.py  --profile <profile> --dry-run   # checks, offline tests and `cdk diff`; deploys nothing
+.venv/bin/python scripts/deploy.py  --profile <profile>             # same, then asks you to type the account id, then deploys
+.venv/bin/python scripts/destroy.py --profile <profile> --dry-run   # lists what would be deleted
+.venv/bin/python scripts/destroy.py --profile <profile>             # asks you to type the account id, then deletes the whole stack
+```
+
+`destroy.py` removes everything this project created (table and records, Lambdas, API, CloudFront, S3 bucket, roles, logs). It leaves the shared `CDKToolkit` bootstrap stack alone.
+
+> Known issue: when these scripts were tried, the `cdk` step failed with *NoCredentials* for an SSO profile, even though the AWS CLI worked with the same profile. The checks, the dry run and the confirmation work; the `cdk deploy` / `cdk destroy` step itself has not yet succeeded through the scripts. If it fails, delete the stack directly with `aws cloudformation delete-stack --stack-name suman-adaptive-router --profile <profile> --region us-east-1` (it removes the same resources and empties the bucket first).
+
 If `cdk synth` fails with *"Cannot use the jsii package cache"*, either `chmod g-w ~/.cache/aws` or run with `JSII_RUNTIME_PACKAGE_CACHE=disabled`.
 
 ## Demo

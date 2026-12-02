@@ -317,6 +317,12 @@ Two small differences from the spec wording, noted for the oral check:
 - The spec lists `run_swarm` input as `subtasks: array`. Ours takes `task` and an optional `subtasks` (max 4) and splits internally.
 - The spec says "messages array (short-term)" for memory. Every model call here is single-turn, with earlier results passed inside the prompt. DynamoDB holds the persistent record.
 
+### 5.15 Teardown and the deploy/destroy scripts
+- **Scripts**: `scripts/deploy.py` and `scripts/destroy.py` (shared helpers in `scripts/stackutil.py`, 15 tests in `tests/test_scripts.py`). Both require a named profile, show the account, and need the exact account id typed before acting; both have `--dry-run`. Deploy also checks the bootstrap stack, runs the offline tests and shows `cdk diff`.
+- **What happened**: the destroy dry run listed 35 items correctly. The real `cdk destroy` then failed three times with *NoCredentials* (with `--profile`, with `AWS_PROFILE`, and with explicit temporary credentials), although the AWS CLI worked with the same SSO profile. The cause was not found.
+- **How it was deleted**: after you reviewed the live resource list and approved, the stack was removed with `aws cloudformation delete-stack`. It reached `DELETE_COMPLETE` in about 100 s (2026-12-01 12:10 UTC). Table, bucket, Lambdas, CloudFront distribution and API were each checked and are gone.
+- **Left behind**: two small log groups that Lambda created for the CDK helper functions (2.4 KB and 1.3 KB, no expiry). They were not part of the stack.
+
 ---
 
 ## 6. Decision table
@@ -382,7 +388,7 @@ Recorded because the oral check asks for the "hardest or faked part", and honest
 2. Make the recording of the three request types.
 3. Decide about the AWS account number in `.compass/context.json` (tracked in git) and in the header of `tests/input-output-verification.txt`, then commit and push. Nothing from the session is committed.
 4. Optional: run the load test (`tests/test_concurrency.py` with `API_URL` set), write ADR-002, tick the demo boxes in the traceability doc.
-5. When finished, run `cdk destroy` to stop any cost. The table and log groups are set to be deleted with the stack, and the auto-delete helper empties the bucket first.
+5. Done: the stack was deleted on 2026-12-01 (see 5.15). To run it again, deploy with `cdk deploy` or `scripts/deploy.py`.
 
 **Known limits** (say these in the oral check)
 - `evaluate()` is a length and emptiness check, not a quality score. A plausible but poor answer passes.
